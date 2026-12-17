@@ -1,0 +1,60 @@
+create or replace procedure M2K_I_[NUMERO DE TICKET]_SP is
+
+/******************************************************************************
+      NOMBRE:      M2K_I_[NUMERO DE TICKET]_SP
+      PROPOSITO:   CIERRE AVISOS SICRAM
+      REVISIONES:
+      Versión    Fecha       Autor            Descripción
+      ---------  ----------  ---------------  ------------------------------------
+      1.0        04/12/2026  60105992         1. creacion
+      NOTAS:     R-[TICKET]  Urgent Change:   [SOLMAN]
+      Usuario:   [USUARIO] (Hecho en PL/SQL) - [USUARIO]
+*******************************************************************************/
+
+varReg number;
+V_SP_NAME              VARCHAR2(50) := 'M2K_I_[NUMERO DE TICKET]_SP';
+V_ROWCOUNT             NUMBER(10);  --- VARIABLE PARA CONTAR REGISTROS
+
+BEGIN
+DBMS_OUTPUT.PUT_LINE(' *********** INICIA SP: ' || V_SP_NAME || ' *********** ');
+-- ------------------------------------------------------------------------------------ --
+
+V_ROWCOUNT := 0; -- INICIALIZO VARIABLE CONTADOR DE REGISTROS
+
+varReg:=varReg+1;  -- 1:
+
+UPDATE CKNTCO_OWNER.CKN_OUTPUT_ADS
+      SET AD_STATE = 9
+    WHERE AD_ID IN ([NUMERO DE AVISO]);
+
+-- OBTIENE LA CANTIDAD DE REGISTROS AFECTADOS  
+v_rowcount := v_rowcount + SQL%ROWCOUNT;
+
+COMMIT;
+          
+-- MUESTRA EN EL LOG DE EJECUCION
+DBMS_OUTPUT.PUT_LINE(' >>> REGISTROS AFECTADOS = ' || V_ROWCOUNT || ' <<< ');
+
+-- -------------------------------------------------------------------------------- --
+-- [CONFIRMAR LA TRANSACCION]
+-- -------------------------------------------------------------------------------- --
+DBMS_OUTPUT.PUT_LINE(' ******** CONFIRMAR LA TRANSACCION ******** ');
+        commit;
+        dbms_output.put_line(' *********** Fin *********** ');
+         EXCEPTION
+        WHEN case_not_found THEN
+
+          dbms_output.put_line('ACTUALIZA ' || varReg || ' Ejecución de SP - ERROR[' ||
+                               TO_CHAR(sqlcode) || ']: ' || sqlerrm);
+          ROLLBACK;
+
+        WHEN NO_DATA_FOUND THEN
+          dbms_output.put_line('ACTUALIZA ' || varReg || ' Ejecución de SP - ERROR[' ||
+                               TO_CHAR(sqlcode) || ']: ' || sqlerrm);
+          ROLLBACK;
+        WHEN OTHERS THEN
+          dbms_output.put_line('ACTUALIZA ' || varReg || ' Ejecución de SP - ERROR[' ||
+                               TO_CHAR(sqlcode) || ']: ' || sqlerrm);
+          ROLLBACK;  
+  
+end M2K_I_[NUMERO DE TICKET]_SP;
